@@ -1,0 +1,29 @@
+<script type="module">
+export let geo = new THREE.BoxGeometry(1, 1, 1);
+
+function tex(color){
+  let c = document.createElement("canvas");
+  c.width = 64; c.height = 64;
+  let g = c.getContext("2d");
+  g.fillStyle = color;
+  g.fillRect(0,0,64,64);
+  // Block Border
+  g.strokeStyle = "rgba(0,0,0,0.2)";
+  g.lineWidth = 4;
+  g.strokeRect(0,0,64,64);
+  return new THREE.CanvasTexture(c);
+}
+
+export let grassMat = new THREE.MeshLambertMaterial({map: tex("#4caf50")});
+export let dirtMat  = new THREE.MeshLambertMaterial({map: tex("#8b4513")});
+export let woodMat  = new THREE.MeshLambertMaterial({map: tex("#5d4037")});
+
+export function addBlock(scene, blocks, x, y, z, mat){
+  let b = new THREE.Mesh(geo, mat);
+  b.position.set(Math.round(x), Math.round(y), Math.round(z));
+  b.castShadow = true;
+  b.receiveShadow = true;
+  scene.add(b);
+  blocks.push(b);
+}
+</script>

@@ -1,0 +1,33 @@
+<script type="module">
+import { addBlock, grassMat, dirtMat, woodMat } from "./blocks.html";
+
+export function setupWorld(scene, blocks){
+
+  let sun = new THREE.DirectionalLight(0xffffff,1.3);
+  sun.position.set(100,120,50);
+  sun.castShadow=true;
+  scene.add(sun);
+  scene.add(new THREE.AmbientLight(0x777777));
+
+  for(let x=-25;x<25;x++){
+    for(let z=-25;z<25;z++){
+
+      let h = Math.floor(
+        Math.sin(x*0.15)*3 +
+        Math.cos(z*0.15)*3 + 5
+      );
+
+      for(let y=0;y<h;y++){
+        addBlock(scene, blocks, x,y,z, y===h-1?grassMat:dirtMat);
+      }
+
+      if(Math.random()<0.08){
+        for(let i=1;i<=4;i++){
+          addBlock(scene, blocks, x,h+i,z,woodMat);
+        }
+        addBlock(scene, blocks, x,h+5,z,grassMat);
+      }
+    }
+  }
+}
+</script>

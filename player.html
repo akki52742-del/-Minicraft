@@ -1,0 +1,54 @@
+<script type="module">
+import { keys, yaw, pitch } from "./controls.html";
+
+let velY = 0;
+let gravity = -0.008;
+let canJump = false;
+
+export function setupPlayer(camera){
+  camera.position.set(0, 15, 5);
+}
+
+function hit(blocks, x, y, z){
+  for(let b of blocks){
+    if(Math.abs(b.position.x - x) < 0.6 &&
+       Math.abs(b.position.y - y) < 1.3 && 
+       Math.abs(b.position.z - z) < 0.6) return true;
+  }
+  return false;
+}
+
+export function updatePlayer(camera, blocks){
+  // Camera Rotation Apply
+  camera.rotation.order = "YXZ";
+  camera.rotation.set(pitch, yaw, 0);
+
+  // Walking Logic
+  let speed = 0.12;
+  let nx = camera.position.x;
+  let nz = camera.position.z;
+
+  if(keys['KeyW']){ nx -= Math.sin(yaw) * speed; nz -= Math.cos(yaw) * speed; }
+  if(keys['KeyS']){ nx += Math.sin(yaw) * speed; nz += Math.cos(yaw) * speed; }
+  if(keys['KeyA']){ nx -= Math.cos(yaw) * speed; nz += Math.sin(yaw) * speed; }
+  if(keys['KeyD']){ nx += Math.cos(yaw) * speed; nz -= Math.sin(yaw) * speed; }
+
+  if(!hit(blocks, nx, camera.position.y, nz)) {
+    camera.position.x = nx;
+    camera.position.z = nz;
+  }
+
+  // Gravity & Jump
+  velY += gravity;
+  let ny = camera.position.y + velY;
+
+  if(hit(blocks, camera.position.x, ny - 1.5, camera.position.z)){
+    velY = 0;
+    canJump = true;
+    if(keys['Space']) velY = 0.15; // Jumping Power
+  } else {
+    camera.position.y = ny;
+    canJump = false;
+  }
+}
+</script>
